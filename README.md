@@ -2,6 +2,13 @@
 
 INRI CHAIN is an open-source, fair secure network empowering people with transparency, inclusion, and decentralized innovation.
 
+X          : https://x.com/inrichain
+
+Website    : https://inri.life
+
+Explorer   : https://explorer.inri.life
+
+
 ### A Step-by-Step Guide to Mining INRI-Chain Coin with Docker on Ubuntu
 
 
