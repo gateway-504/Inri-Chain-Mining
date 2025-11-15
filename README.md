@@ -9,14 +9,76 @@ Website    : https://inri.life
 Explorer   : https://explorer.inri.life
 
 
-### A Step-by-Step Guide to Mining INRI-Chain Coin with Docker on Ubuntu
+### A Step-by-Step Guide Mining INRI-Chain with GETH on Ubuntu - Docker
 
 
+## Hardware Requirements
 
-## 1. Create Wallet (If you don't have one)
+- Server/WSL/Ubuntu VM with internet access
 
+- 50GBs of free storage
+
+- 2 CPU cores
+
+
+## 1. Prequisites
+
+Install Docker
 
 ```
+sudo apt update && sudo apt upgrade -y
+sudo apt install -y ca-certificates curl gnupg lsb-release
+sudo mkdir -p /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] \
+  https://download.docker.com/linux/ubuntu $(lsb_release -cs) stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo systemctl start docker
+sudo systemctl enable docker
+sudo usermod -aG docker $USER
+newgrp docker
+```
+
+Verify Installation:
+
+```
+docker --version
+docker run hello-world
+```
+
+Install build tools:
+
+```
+sudo apt update && sudo apt install -y golang build-essential curl
+```
+
+Download Geth v1.10.23 (released before Ethereum's merge):
+
+```
+wget https://github.com/ethereum/go-ethereum/archive/refs/tags/v1.10.23.tar.gz
+tar xvzf v1.10.23.tar.gz
+cd go-ethereum-1.10.23
+```
+
+Build the binary:
+
+```
+make geth
+```
+
+Move the built binary for easy use:
+
+```
+sudo cp build/bin/geth /usr/local/bin/geth-inri
+```
+
+## 2. Create Wallet (If you don't have one)
+
+```
+cd $HOME
 docker run -it --rm \
   -v /inri:/root/.ethereum \
   ethereum/client-go:v1.10.26 \
@@ -25,13 +87,13 @@ docker run -it --rm \
 
 → Copy the address: 0x...
 
-## 2. Download Genesis
+## 3. Download Genesis
 
 ```
 curl -fSLo "$HOME/genesis.json" https://rpc.inri.life/genesis.json
 ```
 
-## 3. Init Chain
+## 4. Init Chain
 
 ```
 docker rm -f inri-miner
@@ -39,7 +101,7 @@ docker run --rm -v /inri:/root/.ethereum -v "$HOME/genesis.json":/genesis.json:r
   ethereum/client-go:v1.10.26 init /genesis.json
 ```
 
-## 4. Run Miner (FIXED)
+## 5. Run Miner 
 
 ```
 docker run -d --name inri-miner --restart unless-stopped \
